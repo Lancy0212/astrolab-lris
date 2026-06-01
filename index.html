@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Astro Lab — Little Rock Indian School, Brahmavar</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<!-- ── School Photo Hero ───────────────────────────────────────── -->
+<div class="school-hero">
+  <img src="img/school.png" alt="Little Rock Indian School, Brahmavar" class="school-img" id="schoolImg">
+  <div class="school-hero-overlay"></div>
+  <div class="school-hero-bottom"></div>
+  <div class="school-hero-content">
+    <div class="school-name-block">
+      <div class="school-tag">Astronomy Laboratory</div>
+      <h1 class="school-name">Little Rock Indian School</h1>
+      <div class="school-place">Brahmavar, Karnataka</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Header ──────────────────────────────────────────────────── -->
+<header id="siteHeader">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+          <circle cx="18" cy="18" r="5" fill="#00e5c8"/>
+          <ellipse cx="18" cy="18" rx="14" ry="5.5" stroke="#00e5c8" stroke-width="1" fill="none" opacity="0.5" transform="rotate(-30 18 18)"/>
+          <ellipse cx="18" cy="18" rx="14" ry="5.5" stroke="#00e5c8" stroke-width="0.5" fill="none" opacity="0.25" transform="rotate(30 18 18)"/>
+          <circle cx="29" cy="13" r="1.5" fill="#00e5c8" opacity="0.8"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-school">Little Rock Indian School</div>
+        <div class="logo-sub">Brahmavar · Astro Lab</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#timetable" class="nav-link">Timetable</a>
+      <a href="#actions" class="nav-link">Register</a>
+      <a href="admin.html" class="nav-link nav-admin">Admin ↗</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ── Stats bar ───────────────────────────────────────────────── -->
+<div class="stats-bar" id="statsBar">
+  <div class="stat-item"><span class="stat-num" id="hs-booked">—</span><span class="stat-lbl">Booked</span></div>
+  <div class="stat-sep"></div>
+  <div class="stat-item"><span class="stat-num" id="hs-open">—</span><span class="stat-lbl">Open slots</span></div>
+  <div class="stat-sep"></div>
+  <div class="stat-item"><span class="stat-num" id="hs-classes">—</span><span class="stat-lbl">Classes in</span></div>
+  <div class="stat-sep"></div>
+  <div class="stat-item sync-item">
+    <span class="sync-dot" id="syncDot"></span>
+    <span id="syncText" class="stat-lbl">Connecting…</span>
+  </div>
+</div>
+
+<main>
+  <!-- ── Timetable section ──────────────────────────────────────── -->
+  <section class="tt-section" id="timetable">
+    <div class="section-top">
+      <div>
+        <div class="section-tag">School Year 2026–27</div>
+        <h2 class="section-title">Astro Lab Timetable</h2>
+      </div>
+      <div class="month-week-nav">
+        <div class="month-nav">
+          <button class="wnav-btn" id="prevMonth" onclick="changeMonth(-1)">←</button>
+          <div class="wnav-label" id="monthLabel">July 2026</div>
+          <button class="wnav-btn" id="nextMonth" onclick="changeMonth(1)">→</button>
+        </div>
+        <div class="week-nav-inner">
+          <button class="wnav-btn sm" id="prevWeek" onclick="changeWeek(-1)">‹</button>
+          <div class="wnav-label sm" id="weekLabel">Week 1</div>
+          <button class="wnav-btn sm" id="nextWeek" onclick="changeWeek(1)">›</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="holiday-note" id="holidayNote"></div>
+
+    <div class="table-wrap">
+      <table id="mainTable">
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <!-- ── Action section: tabs ───────────────────────────────────── -->
+  <section class="action-section" id="actions">
+    <div class="action-card">
+
+      <div class="tab-bar">
+        <button class="tab-btn active" id="tab-register" onclick="switchTab('register')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          Register a slot
+        </button>
+        <button class="tab-btn" id="tab-incharge" onclick="switchTab('incharge')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          Incharge teacher
+        </button>
+      </div>
+
+      <!-- Register tab -->
+      <div class="tab-content" id="panel-register">
+        <p class="tab-desc">Choose your preferred slot below. All fields marked * are required. The timetable updates live for everyone.</p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Month *</label>
+            <select id="f-month" onchange="onMonthChange()">
+              <option value="0">July 2026</option>
+              <option value="1">August 2026</option>
+              <option value="2">September 2026</option>
+              <option value="3">October 2026</option>
+              <option value="4">November 2026</option>
+              <option value="5">December 2026</option>
+              <option value="6">January 2027</option>
+              <option value="7">February 2027</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Day *</label>
+            <select id="f-day" onchange="updatePreview()"></select>
+          </div>
+          <div class="field">
+            <label>Period *</label>
+            <select id="f-period" onchange="updatePreview()">
+              <option value="0">Period 1</option>
+              <option value="1">Period 2</option>
+              <option value="2">Period 3</option>
+              <option value="3">Period 4</option>
+              <option value="4">Period 5</option>
+              <option value="5">Period 6</option>
+              <option value="6">Period 7</option>
+              <option value="7">Period 8</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Class &amp; Section *</label>
+            <select id="f-class"></select>
+          </div>
+          <div class="field field-full">
+            <label>Teacher name *</label>
+            <input type="text" id="f-teacher" placeholder="e.g. Mrs. Anitha Rao" />
+          </div>
+          <div class="field field-full">
+            <label>Topic <span class="opt-lbl">optional</span></label>
+            <input type="text" id="f-subject" placeholder="e.g. Moon phases, Solar system, Constellations…" />
+          </div>
+        </div>
+
+        <div class="slot-check" id="slotCheck"></div>
+        <div class="form-foot">
+          <button class="btn-main" onclick="registerSlot()">Confirm registration →</button>
+        </div>
+        <div class="toast" id="toast"></div>
+      </div>
+
+      <!-- Incharge tab -->
+      <div class="tab-content hidden" id="panel-incharge">
+        <p class="tab-desc">Set and update the Astro Lab incharge teacher details. This will appear on the timetable header.</p>
+
+        <div class="incharge-current" id="inchargeCurrent">
+          <div class="ic-loading">Loading…</div>
+        </div>
+
+        <div class="form-grid" style="margin-top:1.5rem">
+          <div class="field field-full">
+            <label>Incharge teacher name *</label>
+            <input type="text" id="ic-name" placeholder="e.g. Mr. Suresh Kumar" />
+          </div>
+          <div class="field field-full">
+            <label>Designation</label>
+            <input type="text" id="ic-designation" placeholder="e.g. Science Teacher, PGT Physics" />
+          </div>
+          <div class="field field-full">
+            <label>Contact / Note <span class="opt-lbl">optional</span></label>
+            <input type="text" id="ic-note" placeholder="e.g. Room 204, ext. 12" />
+          </div>
+        </div>
+        <div class="form-foot">
+          <button class="btn-main" onclick="saveIncharge()">Save incharge details →</button>
+        </div>
+        <div class="toast" id="toast-ic"></div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <span>Little Rock Indian School, Brahmavar</span>
+    <span>Astro Lab · 2026–27</span>
+  </div>
+</footer>
+
+<!-- Firebase Firestore -->
+<script type="module">
+  import { initializeApp }                        from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, doc, setDoc, deleteDoc,
+           onSnapshot, getDocs, writeBatch }       from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey:            "AIzaSyDo5El-mbVFnGIzXR3UFax0z-EVXMunAKo",
+    authDomain:        "lris-astrolab-timetable.firebaseapp.com",
+    projectId:         "lris-astrolab-timetable",
+    storageBucket:     "lris-astrolab-timetable.firebasestorage.app",
+    messagingSenderId: "66181148610",
+    appId:             "1:66181148610:web:3091566df39c7ad303f05b"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getFirestore(app);
+
+  // ── Firestore helpers exposed to app.js ──────────────────────────
+  window._fsDb = db;
+
+  // Write a slot:  key = "2026-07-01_p3", data = {className,teacher,subject}
+  window._fbWrite = async (key, data) => {
+    await setDoc(doc(db, 'slots', key), data);
+  };
+
+  // Delete a slot
+  window._fbDelete = async (key) => {
+    await deleteDoc(doc(db, 'slots', key));
+  };
+
+  // Write incharge
+  window._fbWriteIncharge = async (data) => {
+    await setDoc(doc(db, 'meta', 'incharge'), data);
+  };
+
+  // Delete all slots (used by admin clear-all)
+  window._fbClearAll = async () => {
+    const snap = await getDocs(collection(db, 'slots'));
+    const batch = writeBatch(db);
+    snap.forEach(d => batch.delete(d.ref));
+    await batch.commit();
+  };
+
+  // ── Real-time listener: slots ────────────────────────────────────
+  onSnapshot(collection(db, 'slots'), snap => {
+    const slots = {};
+    snap.forEach(d => { slots[d.id] = d.data(); });
+    window._liveSlots = slots;
+    window.onSlotsLoaded(slots);
+  }, err => window.onFirebaseError(err));
+
+  // ── Real-time listener: incharge ─────────────────────────────────
+  onSnapshot(doc(db, 'meta', 'incharge'), snap => {
+    window._incharge = snap.exists() ? snap.data() : {};
+    window.onInchargeLoaded(window._incharge);
+  });
+</script>
+
+<script src="js/calendar.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
